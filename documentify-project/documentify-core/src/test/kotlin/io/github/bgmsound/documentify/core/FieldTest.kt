@@ -1,5 +1,9 @@
 package io.github.bgmsound.documentify.core
 
+import io.github.bgmsound.documentify.core.specification.element.field.BOOLEAN
+import io.github.bgmsound.documentify.core.specification.element.field.ENUM
+import io.github.bgmsound.documentify.core.specification.element.field.NUMBER
+import io.github.bgmsound.documentify.core.specification.element.field.OBJECT
 import io.github.bgmsound.documentify.core.specification.element.field.STRING
 import io.github.bgmsound.documentify.core.specification.schema.response.ResponseBodySpec
 import org.assertj.core.api.Assertions.assertThat
@@ -78,6 +82,73 @@ class FieldTest {
     }
 
     @Test
+    fun `enum sample is detected as enum with all constants`() {
+        val color = ResponseBodySpec().field("color", "color", Color.RED)
+
+        assertThat(color.docsType).isEqualTo(ENUM(Color::class))
+    }
+
+    @Test
+    fun `enum constant with body is detected as its declaring enum`() {
+        val shape = ResponseBodySpec().field("shape", "shape", Shape.CIRCLE)
+
+        assertThat(shape.docsType).isEqualTo(ENUM(Shape::class))
+    }
+
+    @Test
+    fun `list sample infers items type from first element`() {
+        val body = ResponseBodySpec()
+
+        assertThat(body.field("names", "names", listOf("a", "b")).itemsType).isEqualTo(STRING)
+        assertThat(body.field("counts", "counts", listOf(1, 2)).itemsType).isEqualTo(NUMBER)
+        assertThat(body.field("colors", "colors", listOf(Color.BLUE)).itemsType).isEqualTo(ENUM(Color::class))
+        assertThat(body.field("maps", "maps", listOf(mapOf("k" to "v"))).itemsType).isEqualTo(OBJECT)
+    }
+
+    @Test
+    fun `array sample infers items type skipping nulls`() {
+        val body = ResponseBodySpec()
+
+        assertThat(body.field("flags", "flags", arrayOf(null, true)).itemsType).isEqualTo(BOOLEAN)
+        assertThat(body.field("ints", "ints", intArrayOf(1, 2)).itemsType).isEqualTo(NUMBER)
+    }
+
+    @Test
+    fun `empty list sample has no items type until declared`() {
+        val ids = ResponseBodySpec().field("ids", "ids", emptyList<String>())
+
+        assertThat(ids.itemsType).isNull()
+        assertThat((ids itemsType STRING).itemsType).isEqualTo(STRING)
+    }
+
+    @Test
+    fun `items type on a non array field throws`() {
+        val name = ResponseBodySpec().field("name", "name", "John")
+
+        assertThatThrownBy { name itemsType STRING }
+            .isInstanceOf(IllegalStateException::class.java)
+    }
+
+    @Test
+    fun `scalar items type on an array with child fields throws`() {
+        val items = ResponseBodySpec().arrayField("items", "items") {
+            field("id", "id", 1)
+        }
+
+        assertThatThrownBy { items itemsType STRING }
+            .isInstanceOf(IllegalStateException::class.java)
+    }
+
+    @Test
+    fun `changing an array to a scalar type clears items type`() {
+        val ids = ResponseBodySpec().field("ids", "ids", listOf("a"))
+
+        ids type STRING
+
+        assertThat(ids.itemsType).isNull()
+    }
+
+    @Test
     fun `local date sample serializes to iso string without quotes`() {
         val field = ResponseBodySpec().field("date", "date", LocalDate.of(2024, 1, 1))
 
@@ -110,4 +181,15 @@ class FieldTest {
     }
 
     private enum class Color { RED, BLUE }
+
+    private enum class Shape {
+        CIRCLE {
+            override fun sides() = 0
+        },
+        SQUARE {
+            override fun sides() = 4
+        };
+
+        abstract fun sides(): Int
+    }
 }

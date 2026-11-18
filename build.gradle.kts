@@ -89,7 +89,7 @@ subprojects {
 
             coordinates(
                 groupId = projectGroup,
-                artifactId = projectArtifactId,
+                artifactId = "${projectArtifactId}.documentify",
                 version = projectVersion
             )
 

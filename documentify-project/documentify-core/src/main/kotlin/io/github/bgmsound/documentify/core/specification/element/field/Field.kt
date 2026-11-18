@@ -8,6 +8,7 @@ import org.springframework.restdocs.payload.PayloadDocumentation
 import org.springframework.restdocs.snippet.Attributes
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.lang.reflect.Array as JavaArray
 
 @DocumentifyDsl
 class Field(
@@ -20,6 +21,9 @@ class Field(
     var docsType: DocsFieldType? = null
         private set
 
+    var itemsType: DocsFieldType? = null
+        private set
+
     fun childFields(): List<Field> = childFields
 
     infix fun type(type: DocsFieldType): Field {
@@ -28,6 +32,18 @@ class Field(
         }
         descriptor.type(type.jsonType)
         docsType = type
+        if (type != ARRAY) {
+            itemsType = null
+        }
+        return this
+    }
+
+    infix fun itemsType(type: DocsFieldType): Field {
+        check(isArray()) { "Field '$key' must be an array to have an items type" }
+        check(type == OBJECT || childFields.isEmpty()) {
+            "Field '$key' has child fields and its items must be objects"
+        }
+        itemsType = type
         return this
     }
 
@@ -192,6 +208,9 @@ class Field(
             }
             val field = Field(descriptor, extractKeyFromPath(path))
             detectType(sample, clazz)?.let { field.type(it) }
+            if (field.isArray()) {
+                firstElement(sample)?.let { detectType(it, it.javaClass) }?.let { field.itemsType(it) }
+            }
             return field
         }
 
@@ -199,11 +218,25 @@ class Field(
             sample is Collection<*> || clazz.isArray -> ARRAY
             sample is Map<*, *> -> OBJECT
             sample is String -> STRING
-            sample is Enum<*> -> STRING
+            sample is Enum<*> -> enumType(sample)
             sample is Boolean -> BOOLEAN
             sample is Number -> NUMBER
             sample is LocalDate -> DATE
             sample is LocalDateTime -> DATETIME
+            else -> null
+        }
+
+        private fun enumType(sample: Enum<*>): ENUM<Enum<*>> {
+            val enumClass = sample.javaClass.let { if (it.isEnum) it else it.superclass }
+            return ENUM(enumClass.enumConstants.filterIsInstance<Enum<*>>())
+        }
+
+        private fun firstElement(sample: Any): Any? = when {
+            sample is Iterable<*> -> sample.firstOrNull { it != null }
+            sample.javaClass.isArray -> (0 until JavaArray.getLength(sample))
+                .asSequence()
+                .map { JavaArray.get(sample, it) }
+                .firstOrNull { it != null }
             else -> null
         }
 

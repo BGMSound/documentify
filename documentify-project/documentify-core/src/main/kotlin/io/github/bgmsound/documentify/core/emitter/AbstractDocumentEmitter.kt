@@ -26,6 +26,7 @@ abstract class AbstractDocumentEmitter(
             } else {
                 resourceBuilder.responseSchema(Schema.schema(this.schema!!))
             }
+            resourceBuilder.responseFields(this.fields.flatMap { it.build() })
         }
         return ResourceDocumentation.resource(resourceBuilder.build())
     }
