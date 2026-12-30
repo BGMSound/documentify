@@ -20,6 +20,9 @@ abstract class AbstractDocumentEmitter(
         if (documentSpec.tags.isNotEmpty()) {
             resourceBuilder.tags(*documentSpec.tags.toTypedArray())
         }
+        if (this.headers.isNotEmpty()) {
+            resourceBuilder.responseHeaders(*this.headers.map { it.build() }.toTypedArray())
+        }
         if (this.fields.isNotEmpty()) {
             if (this.schema == null) {
                 resourceBuilder.responseSchema(Schema.schema("${documentSpec.name}-Response-case${index + 1}"))

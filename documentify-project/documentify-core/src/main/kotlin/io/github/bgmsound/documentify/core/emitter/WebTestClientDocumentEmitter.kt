@@ -5,7 +5,9 @@ import io.github.bgmsound.documentify.core.PrintOption
 import io.github.bgmsound.documentify.core.environment.DocumentContextEnvironment
 import io.github.bgmsound.documentify.core.specification.schema.Method
 import io.github.bgmsound.documentify.core.specification.schema.document.DocumentSpec
+import io.github.bgmsound.documentify.core.specification.schema.response.ResponseSpec
 import org.slf4j.LoggerFactory
+import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.restdocs.RestDocumentationContextProvider
 import org.springframework.restdocs.operation.preprocess.Preprocessors.*
@@ -14,8 +16,6 @@ import org.springframework.restdocs.webtestclient.WebTestClientRestDocumentation
 import org.springframework.test.web.reactive.server.WebTestClient
 import org.springframework.test.web.reactive.server.WebTestClient.BodyContentSpec
 import org.springframework.test.web.reactive.server.WebTestClient.RequestBodySpec
-import org.springframework.util.LinkedMultiValueMap
-import org.springframework.util.MultiValueMap
 
 class WebTestClientDocumentEmitter(
     provider: RestDocumentationContextProvider,
@@ -67,10 +67,10 @@ class WebTestClientDocumentEmitter(
         val samplePathVariables = sampleAggregator.aggregate(documentSpec.request.pathVariables)
         val (uriTemplate, queryVariables) = requestUri()
         documentSpec.otherResponses.forEachIndexed { index, response ->
-            val sampleResponseFields = sampleAggregator.aggregate(response.fields)
             val api = AlternativeResponseDocumentController.new(
                 response.statusCode,
-                sampleResponseFields
+                response.sampleBody(),
+                response.sampleHeaders()
             )
             val webTestClient = WebTestClient
                 .bindToController(api)
@@ -96,6 +96,16 @@ class WebTestClientDocumentEmitter(
                         *(snippets + listOf(response.buildResource(index))).toTypedArray()
                     )
                 )
+        }
+    }
+
+    private fun ResponseSpec.sampleBody(): Map<String, Any>? {
+        return if (fields.isEmpty()) null else sampleAggregator.aggregate(fields)
+    }
+
+    private fun ResponseSpec.sampleHeaders(): HttpHeaders {
+        return HttpHeaders().also { httpHeaders ->
+            headers.forEach { httpHeaders.add(it.key, it.sample.toString()) }
         }
     }
 
@@ -129,11 +139,4 @@ class WebTestClientDocumentEmitter(
         }
     }
 
-    private fun Map<String, Any>.toMultiValueMap(): MultiValueMap<String, String> {
-        val linkedMultiValueMap = LinkedMultiValueMap<String, String>()
-        this.forEach { (key, value) ->
-            linkedMultiValueMap.add(key, value.toString())
-        }
-        return linkedMultiValueMap
-    }
 }
