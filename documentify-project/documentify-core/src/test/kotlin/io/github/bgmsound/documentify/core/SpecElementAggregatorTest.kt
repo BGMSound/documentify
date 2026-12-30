@@ -169,4 +169,56 @@ class SpecElementAggregatorTest {
             mapOf("items" to listOf(mapOf("id" to 1, "name" to "a")))
         )
     }
+
+    @Test
+    fun `mixed array and object notation throws regardless of declaration order`() {
+        val arrayFirst = ResponseBodySpec().apply {
+            field("items[].id", "id", 1)
+            field("items.name", "name", "a")
+        }
+        val objectFirst = ResponseBodySpec().apply {
+            field("items.name", "name", "a")
+            field("items[].id", "id", 1)
+        }
+
+        listOf(arrayFirst, objectFirst).forEach { body ->
+            assertThatThrownBy { body.aggregated() }
+                .isInstanceOf(IllegalStateException::class.java)
+                .hasMessageContaining("'items[].id'")
+                .hasMessageContaining("'items.name'")
+        }
+    }
+
+    @Test
+    fun `multi dimensional array path throws`() {
+        listOf("matrix[0][1]", "matrix[][].id").forEach { path ->
+            val body = ResponseBodySpec().apply { field(path, "cell", 1) }
+
+            assertThatThrownBy { body.aggregated() }
+                .isInstanceOf(IllegalStateException::class.java)
+                .hasMessageContaining("'$path'")
+        }
+    }
+
+    @Test
+    fun `nested list sample with described elements is kept as declared`() {
+        val matrix = listOf(listOf(1, 2), listOf(3, 4))
+        val result = ResponseBodySpec().apply {
+            field("matrix", "matrix", matrix) {
+                field("[]", "cell")
+            }
+        }.aggregated()
+
+        assertThat(result).isEqualTo(mapOf("matrix" to matrix))
+    }
+
+    @Test
+    fun `array index can follow a bracket quoted key`() {
+        val result = ResponseBodySpec().apply {
+            field("['a.b'][1].id", "id", 2)
+            field("['a.b'][0].id", "id", 1)
+        }.aggregated()
+
+        assertThat(result).isEqualTo(mapOf("a.b" to listOf(mapOf("id" to 1), mapOf("id" to 2))))
+    }
 }
