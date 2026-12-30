@@ -10,7 +10,7 @@ class WebTestClientDocumentResult(
 ) : AbstractDocumentResult() {
     @Suppress("UNCHECKED_CAST")
     override fun expect(jsonPath: String, matcher: Matcher<*>) {
-        actualResponse.jsonPath(jsonPath).value<Any> { actual: Any? ->
+        actualResponse.jsonPath(jsonPath).value { actual: Any? ->
             MatcherAssert.assertThat("JSON path \"$jsonPath\"", actual, matcher as Matcher<Any?>)
         }
     }
