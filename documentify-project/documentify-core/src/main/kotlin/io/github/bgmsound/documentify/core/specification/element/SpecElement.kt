@@ -32,7 +32,7 @@ abstract class SpecElement(
     companion object {
         const val SAMPLE_KEY = "sample"
 
-        private val OBJECT_MAPPER: ObjectMapper = JsonMapper.builder()
+        internal val OBJECT_MAPPER: ObjectMapper = JsonMapper.builder()
             .findAndAddModules()
             .disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
             .build()

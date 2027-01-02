@@ -28,6 +28,8 @@ spring-boot-starter-web = { group = "org.springframework.boot", name = "spring-b
 spring-boot-starter-webflux = { group = "org.springframework.boot", name = "spring-boot-starter-webflux", version.ref = "spring-boot" }
 spring-boot-starter-test = { group = "org.springframework.boot", name = "spring-boot-starter-test", version.ref = "spring-boot" }
 spring-boot-dependencies = { group = "org.springframework.boot", name = "spring-boot-dependencies", version.ref = "spring-boot" }
+spring-web = { group = "org.springframework", name = "spring-web" }
+spring-restdocs-core = { group = "org.springframework.restdocs", name = "spring-restdocs-core", version.ref = "spring-restdocs" }
 spring-restdocs-webtestclient = { group = "org.springframework.restdocs", name = "spring-restdocs-webtestclient", version.ref = "spring-restdocs" }
 
 jackson-databind = { group = "tools.jackson.core", name = "jackson-databind", version.ref = "jackson" }

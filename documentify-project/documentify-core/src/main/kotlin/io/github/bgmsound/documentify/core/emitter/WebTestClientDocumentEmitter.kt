@@ -6,6 +6,7 @@ import io.github.bgmsound.documentify.core.environment.DocumentContextEnvironmen
 import io.github.bgmsound.documentify.core.specification.schema.Method
 import io.github.bgmsound.documentify.core.specification.schema.document.DocumentSpec
 import io.github.bgmsound.documentify.core.specification.schema.response.ResponseSpec
+import io.github.bgmsound.documentify.openapi.restdocs.OpenApiFragmentSnippet
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
@@ -23,13 +24,14 @@ class WebTestClientDocumentEmitter(
     environment: DocumentContextEnvironment,
     private val printOption: PrintOption
 ) : AbstractDocumentEmitter(provider, documentSpec) {
-    private val webTestClient: WebTestClient = environment.buildTestClient()
+    private val webTestClient: WebTestClient = DefaultHostFilter.applyTo(environment.buildTestClient())
     private val requestPreprocessors = environment.requestPreprocessors().toTypedArray()
     private val responsePreprocessors = environment.responsePreprocessors().toTypedArray()
     private val log = LoggerFactory.getLogger(WebTestClientDocumentEmitter::class.java)
 
     override fun emitDocument(): BodyContentSpec {
         val snippets = documentSpec.build()
+        val fragmentSnippet = OpenApiFragmentSnippet(OperationInputAdapter(sampleAggregator).adapt(documentSpec))
         val samplePathVariables = sampleAggregator.aggregate(documentSpec.request.pathVariables)
         val sampleHeaders = sampleAggregator.aggregate(documentSpec.request.headers)
         val sampleFields = sampleAggregator.aggregate(documentSpec.request.fields)
@@ -58,7 +60,8 @@ class WebTestClientDocumentEmitter(
                     documentSpec.name,
                     preprocessRequest(prettyPrint(), *requestPreprocessors),
                     preprocessResponse(prettyPrint(), *responsePreprocessors),
-                    *snippets.toTypedArray()
+                    *snippets.toTypedArray(),
+                    fragmentSnippet
                 )
             )
     }
@@ -75,6 +78,7 @@ class WebTestClientDocumentEmitter(
             val webTestClient = WebTestClient
                 .bindToController(api)
                 .configureClient()
+                .filter(DefaultHostFilter)
                 .filter(WebTestClientRestDocumentation.documentationConfiguration(provider))
                 .build()
             val snippets = response.build()

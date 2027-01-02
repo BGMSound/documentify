@@ -21,7 +21,7 @@ class DocumentSpec(
     val tags: List<String> get() = resource.tags
     val otherResponses get() = otherResponseCaseContext.responses
 
-    private val resource: ResourceSpec = ResourceSpec(name, request, response)
+    internal val resource: ResourceSpec = ResourceSpec(name, request, response)
     private val otherResponseCaseContext: ValidatelessResponseCaseContext = ValidatelessResponseCaseContext()
 
     fun information(specCustomizer: ResourceSpec.() -> Unit) {

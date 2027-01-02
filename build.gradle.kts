@@ -20,6 +20,8 @@ val publicModulePathSet = setOf(
     rootProject.projects.documentifyProject.documentifyCore.path,
     rootProject.projects.documentifyProject.documentifyGradlePlugin.path,
     rootProject.projects.documentifyProject.documentifyMvc.path,
+    rootProject.projects.documentifyProject.documentifyOpenapiModel.path,
+    rootProject.projects.documentifyProject.documentifyOpenapiRestdocs.path,
     rootProject.projects.documentifyProject.documentifyReactive.path,
     rootProject.projects.documentifyStarters.documentifyStarterMvc.path,
     rootProject.projects.documentifyStarters.documentifyStarterReactive.path
@@ -89,7 +91,7 @@ subprojects {
 
             coordinates(
                 groupId = projectGroup,
-                artifactId = "${projectArtifactId}.documentify",
+                artifactId = projectArtifactId,
                 version = projectVersion
             )
 
@@ -128,6 +130,8 @@ kover {
         projects(
             rootProject.projects.documentifyProject.documentifyCore.path,
             rootProject.projects.documentifyProject.documentifyMvc.path,
+            rootProject.projects.documentifyProject.documentifyOpenapiModel.path,
+            rootProject.projects.documentifyProject.documentifyOpenapiRestdocs.path,
             rootProject.projects.documentifyProject.documentifyReactive.path,
             rootProject.projects.documentifySample.mvcSample.path,
             rootProject.projects.documentifySample.reactiveSample.path

@@ -37,6 +37,24 @@ class SampleDocs : Documentify by Documentify.new() {
     }
 
     @Test
+    fun sampleGetApiWithReservedCharacters() {
+        documentation("Sample Get API With Reserved Characters") {
+            information {
+                description("this is Sample API description")
+                tag("flat")
+            }
+            requestLine(Method.GET, "/sample/{integerField}") {
+                pathVariable("integerField", "integerField", "1")
+                queryParameter("stringField", "stringField", "a=b&c+d")
+            }
+            responseBody {
+                field("integerField", "integerField", 1)
+                field("stringField", "stringField", "a=b&c+d")
+            }
+        }
+    }
+
+    @Test
     fun samplePostApi() {
         documentation("Sample Post API") {
             information {

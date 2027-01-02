@@ -1,4 +1,5 @@
 dependencies {
+    implementation(projects.documentifyProject.documentifyOpenapiRestdocs)
     implementation(libs.restdocs.api.spec) {
         exclude(group = "org.springframework.boot")
     }

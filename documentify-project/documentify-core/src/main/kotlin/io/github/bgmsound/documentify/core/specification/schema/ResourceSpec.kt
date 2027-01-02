@@ -18,8 +18,10 @@ class ResourceSpec(
 ) : DocumentableSpec {
     val tags = mutableListOf<String>()
     private val links = mutableListOf<Link>()
-    private var summary: String
-    private var description: String = ""
+    internal var summary: String
+        private set
+    internal var description: String = ""
+        private set
 
     init {
         summary = ""
